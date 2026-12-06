@@ -37,6 +37,16 @@ public class BreachConfig {
     // Prints what the mod sees in chat on each hit/swap. Set false when done testing.
     public boolean debug = true;
 
+    // Mace enchants on swords (/swordenchant)
+    public boolean swordEnchantsEnabled = true;
+    // Multiplies the vanilla Density bonus (0.5 damage per level per fallen block)
+    public double swordDensityMultiplier = 1.0;
+    // Upward launch speed = base + perLevel * Wind Burst level (1.1 is about 7 blocks, 1.7 about 15)
+    public double swordWindBurstBase = 0.8;
+    public double swordWindBurstPerLevel = 0.3;
+    // true = only launch on a falling hit (like the mace), false = launch on any sword hit
+    public boolean swordWindBurstNeedsFall = true;
+
     public int clampedWindow() { return Math.max(1, Math.min(60, swapWindowTicks)); }
     public int clampedReachWindow() { return Math.max(1, Math.min(100, reachWindowTicks)); }
 
