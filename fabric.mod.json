@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "breachswapwindow",
+  "version": "${version}",
+  "name": "BreachSwapWindow",
+  "description": "Mace breach/density swap window, shield disable, Wind Burst launch and spear reach swap for one allowed player.",
+  "authors": ["CreemBoo"],
+  "license": "MIT",
+  "environment": "server",
+  "entrypoints": {
+    "main": ["com.example.breachswap.BreachSwapMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
