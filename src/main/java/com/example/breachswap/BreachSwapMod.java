@@ -72,7 +72,6 @@ public class BreachSwapMod implements ModInitializer {
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> cleanup(handler.getPlayer().getUUID()));
         CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> dispatcher.register(
             Commands.literal("breachwindow")
-                // NOTE: if this line fails to compile, use whatever permission check the 26.3 template/docs show for "gamemaster/op" level
                 .requires(src -> src.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                 .then(Commands.argument("ticks", IntegerArgumentType.integer(1, 60))
                     .suggests((c, b) -> SharedSuggestionProvider.suggest(List.of("5", "10", "20", "40", "50", "60"), b))
@@ -216,7 +215,6 @@ public class BreachSwapMod implements ModInitializer {
         if (sword && cfg.shieldDisableEnabled && victim instanceof Player pv && (blocked || pv.isBlocking())) {
             pv.getCooldowns().addCooldown(Items.SHIELD.getDefaultInstance(), cfg.shieldDisableTicks);
             pv.stopUsingItem();
-            // NOTE: if SHIELD_BREAK is already a SoundEvent in 26.3, drop the .value()
             sl(pv).playSound(null, pv.getX(), pv.getY(), pv.getZ(),
                 SoundEvents.SHIELD_BREAK.value(), SoundSource.PLAYERS, 1.0f, 1.0f);
         }
@@ -355,12 +353,12 @@ public class BreachSwapMod implements ModInitializer {
         UUID id = p.getUUID();
         ServerLevel level = sl(target);
         applyingBonus.add(id);
-        int prevInvuln = target.invulnerableTime;
-        target.invulnerableTime = 0;
+        int prevInvuln = getInvuln(target);
+        setInvuln(target, 0);
         try {
             target.hurtServer(level, p.damageSources().playerAttack(p), (float) raw);
         } finally {
-            target.invulnerableTime = prevInvuln;
+            setInvuln(target, prevInvuln);
             applyingBonus.remove(id);
         }
         if (cfg.feedbackEffects) {
@@ -383,4 +381,34 @@ public class BreachSwapMod implements ModInitializer {
         peakY.put(p.getUUID(), p.getY());
         debug(p, "wind burst " + level + " launch=" + String.format("%.2f", boost));
     }
-}
+
+    // ---------------------------------------------------------------- invulnerableTime (private in 26.3, so reflection)
+
+    private static java.lang.reflect.Field invulnField;
+    private static boolean invulnFailed;
+
+    private static int getInvuln(LivingEntity e) {
+        try {
+            if (invulnField == null) {
+                invulnField = Entity.class.getDeclaredField("invulnerableTime");
+                invulnField.setAccessible(true);
+            }
+            return invulnField.getInt(e);
+        } catch (Exception ex) {
+            if (!invulnFailed) { invulnFailed = true; LOGGER.error("Could not access invulnerableTime", ex); }
+            return 0;
+        }
+    }
+
+    private static void setInvuln(LivingEntity e, int v) {
+        try {
+            if (invulnField == null) {
+                invulnField = Entity.class.getDeclaredField("invulnerableTime");
+                invulnField.setAccessible(true);
+            }
+            invulnField.setInt(e, v);
+        } catch (Exception ex) {
+            if (!invulnFailed) { invulnFailed = true; LOGGER.error("Could not access invulnerableTime", ex); }
+        }
+    }
+            }
