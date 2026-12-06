@@ -50,7 +50,9 @@ public class SwordEnchants implements ModInitializer {
         ServerLivingEntityEvents.AFTER_DAMAGE.register(this::onDamage);
         ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> {
             UUID id = h.getPlayer().getUUID();
-            peakY.remove(id); fallMem.remove(id); applying.remove(id);
+            peakY.remove(id);
+            fallMem.remove(id);
+            applying.remove(id);
         });
         CommandRegistrationCallback.EVENT.register((dispatcher, ctx, env) -> dispatcher.register(
             Commands.literal("swordenchant")
@@ -79,7 +81,7 @@ public class SwordEnchants implements ModInitializer {
                             p.sendSystemMessage(Component.literal("§aSet " + StringArgumentType.getString(c, "enchant")
                                 + " to " + level + " on your sword."));
                             return 1;
-                        }))));
+                        })))));
     }
 
     private static ResourceKey<Enchantment> keyFor(String name) {
@@ -189,4 +191,4 @@ public class SwordEnchants implements ModInitializer {
     private static void setInvuln(LivingEntity e, int v) {
         try { invuln().setInt(e, v); } catch (Exception ignored) { }
     }
-                          }
+}
