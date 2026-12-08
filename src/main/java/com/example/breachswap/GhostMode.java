@@ -48,7 +48,7 @@ public class GhostMode implements ModInitializer {
 
     public static boolean isGhostSpear(ItemStack s) {
         return s.is(ItemTags.SPEARS)
-            && s.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains(MARK);
+            && s.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().contains(MARK);
     }
 
     /** Called when an allowed player does a Lunge jab. */
