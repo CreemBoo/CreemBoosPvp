@@ -242,7 +242,8 @@ public class GhostMode implements ModInitializer {
             toDiscard.add(entity);                             // leftover mirage from an old session
             return;
         }
-        if (entity.getType() == EntityType.WIND_CHARGE && entity instanceof Projectile proj
+        if ("minecraft:wind_charge".equals(EntityType.getKey(entity.getType()).toString())
+                && entity instanceof Projectile proj
                 && proj.getOwner() instanceof ServerPlayer p && isGhost(p)) {
             newCharges.add(entity);
         }
@@ -391,4 +392,4 @@ public class GhostMode implements ModInitializer {
     private static void setInvuln(LivingEntity e, int v) {
         try { invuln().setInt(e, v); } catch (Exception ignored) { }
     }
-                                    }
+}
