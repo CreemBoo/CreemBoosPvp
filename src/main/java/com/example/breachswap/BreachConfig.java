@@ -34,8 +34,8 @@ public class BreachConfig {
     public double reachMinDistance = 3.5;
     public int reachWindowTicks = 40;
     public boolean reachIgnoreLunge = true;
-    // Prints what the mod sees in chat on each hit/swap. Set false when done testing.
-    public boolean debug = true;
+    // Chat debug messages are always off
+    public boolean debug = false;
 
     // Mace enchants on swords (/swordenchant)
     public boolean swordEnchantsEnabled = true;
@@ -54,7 +54,11 @@ public class BreachConfig {
         try {
             if (Files.exists(FILE)) {
                 BreachConfig c = GSON.fromJson(Files.readString(FILE), BreachConfig.class);
-                if (c != null) { c.save(); return c; }
+                if (c != null) {
+                    c.debug = false;
+                    c.save();
+                    return c;
+                }
             }
         } catch (Exception e) {
             BreachSwapMod.LOGGER.error("Could not read config, using defaults", e);
@@ -69,7 +73,7 @@ public class BreachConfig {
             Files.createDirectories(FILE.getParent());
             Files.writeString(FILE, GSON.toJson(this));
         } catch (IOException e) {
-            BreachSwapMod.LOGGER.error("Could not save config", e);
+            BreachSwapMod.LOGGER.error("Could not save config, ", e);
         }
     }
 }
