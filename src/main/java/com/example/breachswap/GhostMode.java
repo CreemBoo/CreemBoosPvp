@@ -42,11 +42,11 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * /ghostspear marks the held spear as a ghost spear (it needs Lunge).
- * Lunge jab with it -> ghost mode: a mirage of you stays where you were and you are hidden from other players.
+ * Lunge jab with the ghost spear -> ghost mode: a mirage of you stays where you were and you are hidden.
  *   - Hits on the mirage hurt you.
  *   - Your wind charges are fired from the mirage, which never moves, and launch you as if you stood there.
- * Jab again, or charge-hit someone with the ghost spear (lethal unless they have a totem)
- * -> ghost mode ends and the mirage simply disappears.
+ * Jab with the ghost spear again, or charge-hit someone with it (lethal unless they have a totem)
+ * -> ghost mode ends and the mirage simply disappears. Jabs with other spears don't affect ghost mode.
  */
 public class GhostMode implements ModInitializer {
     private static final String MARK = "bsw_ghost";
@@ -96,21 +96,15 @@ public class GhostMode implements ModInitializer {
             && s.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().contains(MARK);
     }
 
-    /** Called when an allowed player does a Lunge jab. */
+    /** Called when an allowed player does a Lunge jab. Only the ghost spear toggles ghost mode. */
     public static void onJab(ServerPlayer p) {
+        if (!isGhostSpear(p.getMainHandItem())) return;        // other spears never touch ghost mode
         UUID id = p.getUUID();
         int tick = sl(p).getServer().getTickCount();
         Integer last = lastJab.get(id);
         if (last != null && tick - last < 5) return;           // ignore double triggers
-
-        if (isGhost(p)) {                                      // jab while ghost -> exit
-            lastJab.put(id, tick);
-            setGhost(p, false);
-            return;
-        }
-        if (!isGhostSpear(p.getMainHandItem())) return;        // only the marked spear starts it
         lastJab.put(id, tick);
-        setGhost(p, true);
+        setGhost(p, !isGhost(p));                              // on if off, off if on
     }
 
     @Override
